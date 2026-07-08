@@ -119,15 +119,6 @@ object SecurityCheckUtil {
             }
         }
 
-        // Fallback: check isFromMock (deprecated but useful for older API)
-        @Suppress("DEPRECATION")
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && location.isFromMock) {
-            return SecurityResult(
-                false,
-                "Fake GPS detected: location.isFromMock = TRUE"
-            )
-        }
-
         return SecurityResult(isSecure = true)
     }
 
@@ -148,7 +139,7 @@ object SecurityCheckUtil {
 
             for (app in installedApps) {
                 val hasMockPermission = pm.checkPermission(
-                    android.Manifest.permission.ACCESS_MOCK_LOCATION,
+                    "android.permission.ACCESS_MOCK_LOCATION",
                     app.packageName
                 ) == PackageManager.PERMISSION_GRANTED
 

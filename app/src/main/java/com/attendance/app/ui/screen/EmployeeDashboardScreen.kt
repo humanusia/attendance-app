@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.ShieldOutlined
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -125,12 +124,12 @@ private fun SecurityStatusCard(state: com.attendance.app.viewmodel.EmployeeUiSta
             AppColors.dangerRed
         )
         state.isInRange -> Triple(
-            Icons.Default.ShieldOutlined,
+            Icons.Default.Security,
             "Secure & In Range",
             AppColors.secureGreen
         )
         else -> Triple(
-            Icons.Default.ShieldOutlined,
+            Icons.Default.Security,
             "Out of Range",
             AppColors.warningYellow
         )
