@@ -112,6 +112,7 @@ object SecurityCheckUtil {
         }
 
         // isFromMockProvider — tersedia sejak API 18, berlaku untuk semua versi
+        @Suppress("DEPRECATION")
         if (location.isFromMockProvider) {
             return SecurityResult(false, "Fake GPS detected: location.isFromMockProvider = TRUE")
         }
