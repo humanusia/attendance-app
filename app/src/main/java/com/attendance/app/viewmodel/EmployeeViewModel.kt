@@ -193,9 +193,8 @@ class EmployeeViewModel(application: Application) : AndroidViewModel(application
                         error = "Failed to save: ${e.localizedMessage}"
                     )
                 }
+            }
         }
-        }
-    }
 
     // ─── TODAY LOGS ───────────────────────────────────────
 

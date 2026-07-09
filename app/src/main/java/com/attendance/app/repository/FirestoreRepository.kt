@@ -109,7 +109,6 @@ class FirestoreRepository(
                 if (data != null) {
                     trySend(User.fromFirestoreMap(data))
                 }
-                }
             }
 
         awaitClose { listener.remove() }

@@ -195,6 +195,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.value = _uiState.value.copy(
                         error = "GPS unavailable: ${e.localizedMessage}"
                     )
+                }
                 .collectLatest { location ->
                     _uiState.value = _uiState.value.copy(adminLocation = location)
                 }
