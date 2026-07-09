@@ -22,6 +22,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// Cache SimpleDateFormat untuk hindari recreate tiap recompose
+private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmployeeDashboardScreen(
@@ -283,8 +286,6 @@ private fun PunchButton(
 
 @Composable
 private fun AttendanceLogItem(log: AttendanceLog) {
-    val dateFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -313,7 +314,7 @@ private fun AttendanceLogItem(log: AttendanceLog) {
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = dateFormat.format(Date(log.timestamp)),
+                    text = timeFormat.format(Date(log.timestamp)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                 )

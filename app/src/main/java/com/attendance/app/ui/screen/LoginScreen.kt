@@ -133,10 +133,10 @@ fun LoginScreen(
             )
 
             // ─── Error ─────────────────────────────────────
-            if (uiState.error != null) {
+            uiState.error?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = uiState.error!!,
+                    text = error,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )

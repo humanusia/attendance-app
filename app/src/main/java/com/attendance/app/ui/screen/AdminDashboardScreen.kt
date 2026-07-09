@@ -22,6 +22,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// Cache SimpleDateFormat
+private val feedDateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault())
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminDashboardScreen(
@@ -289,8 +292,6 @@ private fun LiveFeedPanel(state: com.attendance.app.viewmodel.AdminUiState) {
 
 @Composable
 private fun FeedItem(log: AttendanceLog) {
-    val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault())
-
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -327,7 +328,7 @@ private fun FeedItem(log: AttendanceLog) {
 
             // Time
             Text(
-                text = dateFormat.format(Date(log.timestamp)),
+                text = feedDateFormat.format(Date(log.timestamp)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )

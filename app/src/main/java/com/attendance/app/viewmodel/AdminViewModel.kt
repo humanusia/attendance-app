@@ -118,41 +118,46 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         val radius = state.radiusInput.toFloatOrNull()
 
         if (lat == null || lng == null || radius == null || radius <= 0f) {
-            _uiState.value = state.copy(
-                error = "Please enter valid numbers for all fields."
-            )
+            _uiState.value = state.copy(error = "Please enter valid numbers for all fields.")
             return
         }
-
+        if (radius > 2000f) {
+            _uiState.value = state.copy(error = "Radius terlalu besar (max 2000m).")
+            return
+        }
         if (state.locationNameInput.isBlank()) {
             _uiState.value = state.copy(error = "Location name is required.")
             return
         }
 
-        val geofence = OfficeGeofence(
-            latitude = lat,
-            longitude = lng,
-            radiusInMeters = radius,
-            locationName = state.locationNameInput.trim(),
-            updatedBy = firestoreRepo.getCurrentUserId() ?: "unknown",
-            updatedAt = System.currentTimeMillis()
-        )
-
         viewModelScope.launch {
+            // Role check — hanya SUPER_ADMIN
+            val uid = firestoreRepo.getCurrentUserId()
+            if (uid != null) {
+                val userResult = firestoreRepo.fetchUser(uid)
+                if (userResult.isFailure || userResult.getOrNull()?.role != com.attendance.app.model.UserRole.SUPER_ADMIN) {
+                    _uiState.value = state.copy(error = "Unauthorized: admin access required.")
+                    return@launch
+                }
+            }
+
             _uiState.value = state.copy(isUpdating = true, error = null)
+
+            val geofence = OfficeGeofence(
+                latitude = lat, longitude = lng, radiusInMeters = radius,
+                locationName = state.locationNameInput.trim(),
+                updatedBy = uid ?: "unknown",
+                updatedAt = System.currentTimeMillis()
+            )
 
             firestoreRepo.updateGeofence(geofence)
                 .onSuccess {
-                    _uiState.value = _uiState.value.copy(
-                        isUpdating = false,
-                        successMessage = "Geofence updated successfully!"
-                    )
+                    _uiState.value = _uiState.value.copy(isUpdating = false,
+                        successMessage = "Geofence updated successfully!")
                 }
                 .onFailure { e ->
-                    _uiState.value = _uiState.value.copy(
-                        isUpdating = false,
-                        error = "Failed to update: ${e.localizedMessage}"
-                    )
+                    _uiState.value = _uiState.value.copy(isUpdating = false,
+                        error = "Failed to update: ${e.localizedMessage}")
                 }
         }
     }
@@ -178,7 +183,10 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     private fun loadAdminLocation() {
         viewModelScope.launch {
             locationRepo.observeLocation()
-                .catch { /* Silently ignore GPS errors */ }
+                .catch { e ->
+                    _uiState.value = _uiState.value.copy(
+                        error = "GPS unavailable: ${e.localizedMessage}"
+                    )
                 .collectLatest { location ->
                     _uiState.value = _uiState.value.copy(adminLocation = location)
                 }

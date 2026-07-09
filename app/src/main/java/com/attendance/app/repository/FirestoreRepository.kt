@@ -36,8 +36,7 @@ class FirestoreRepository(
             val uid = authResult.user?.uid ?: return Result.failure(
                 Exception("Login failed: no UID returned")
             )
-            val user = fetchUser(uid)
-            Result.success(user)
+            fetchUser(uid)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -79,14 +78,19 @@ class FirestoreRepository(
 
     // ─── USER ─────────────────────────────────────────────
 
-    suspend fun fetchUser(uid: String): User {
-        val doc = firestore.collection(USERS_COLLECTION)
-            .document(uid)
-            .get()
-            .await()
+    suspend fun fetchUser(uid: String): Result<User> {
+        return try {
+            val doc = firestore.collection(USERS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
 
-        val data = doc.data ?: throw Exception("User document not found for uid=$uid")
-        return User.fromFirestoreMap(data)
+            val data = doc.data
+                ?: return Result.failure(Exception("User document not found for uid=$uid"))
+            Result.success(User.fromFirestoreMap(data))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     /**
@@ -103,6 +107,9 @@ class FirestoreRepository(
                 val data = snapshot?.data
                 if (data != null) {
                     trySend(User.fromFirestoreMap(data))
+                } else {
+                    // Document deleted — emit empty user or close with error
+                    close(Exception("User document no longer exists"))
                 }
             }
 

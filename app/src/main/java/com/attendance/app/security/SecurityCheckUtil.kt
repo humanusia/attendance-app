@@ -105,18 +105,15 @@ object SecurityCheckUtil {
      * API < 31: Settings.Secure.ALLOW_MOCK_LOCATION
      */
     fun checkMockLocation(location: Location?): SecurityResult {
+        // GPS belum siap (cold start) — jangan langsung blok,
+        // tapi serahkan ke caller untuk cek lokasi valid
         if (location == null) {
-            return SecurityResult(false, "GPS location is null — unable to verify authenticity.")
+            return SecurityResult(isSecure = true) // Biarkan passing, caller yg validasi null
         }
 
-        // API 31+ — the most reliable check
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (location.isFromMockProvider) {
-                return SecurityResult(
-                    false,
-                    "Fake GPS detected: location.isFromMockProvider = TRUE"
-                )
-            }
+        // isFromMockProvider — tersedia sejak API 18, berlaku untuk semua versi
+        if (location.isFromMockProvider) {
+            return SecurityResult(false, "Fake GPS detected: location.isFromMockProvider = TRUE")
         }
 
         return SecurityResult(isSecure = true)
@@ -161,10 +158,9 @@ object SecurityCheckUtil {
 
             return SecurityResult(isSecure = true)
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking mock permission", e)
-            // Jika gagal ngecek, kita asumsikan aman (fail-open)
-            // tapi tetap log untuk investigasi
-            return SecurityResult(isSecure = true)
+            Log.e(TAG, "Error checking mock permission — FAIL CLOSED", e)
+            // Security check: fail closed — blokir jika tidak bisa diverifikasi
+            return SecurityResult(false, "Security verification failed — unable to verify device integrity")
         }
     }
 

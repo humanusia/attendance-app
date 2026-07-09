@@ -81,7 +81,7 @@ class EmployeeViewModel(application: Application) : AndroidViewModel(application
     /**
      * Core logic: evaluasi keamanan + jarak tiap GPS update.
      */
-    private suspend fun evaluateState(
+    private fun evaluateState(
         location: Location,
         geofence: OfficeGeofence
     ): EmployeeUiState {
@@ -158,27 +158,25 @@ class EmployeeViewModel(application: Application) : AndroidViewModel(application
             else -> PunchType.PUNCH_IN
         }
 
-        val log = AttendanceLog(
-            userId = userId,
-            userName = firestoreRepo.getCurrentUserId() ?: "Unknown",
-            type = punchType,
-            userLat = location.latitude,
-            userLng = location.longitude,
-            distanceFromOffice = distance,
-            securityStatus = SecurityStatus.VERIFIED_SECURE
-        )
-
+        // ── CRITICAL FIX: Jangan set userName ke UID!
+        // Fetch nama dari Firestore dulu, baru create AttendanceLog
         viewModelScope.launch {
             _uiState.value = state.copy(isLoading = true, error = null)
 
-            // Perbaiki userName dari Firestore
-            val user = try {
-                firestoreRepo.fetchUser(userId)
-            } catch (_: Exception) { null }
+            // Fetch user profile dulu buat dapetin nama
+            val user = firestoreRepo.fetchUser(userId).getOrNull()
 
-            val updatedLog = log.copy(userName = user?.name ?: "Unknown")
+            val log = AttendanceLog(
+                userId = userId,
+                userName = user?.name ?: "Employee",
+                type = punchType,
+                userLat = location.latitude,
+                userLng = location.longitude,
+                distanceFromOffice = distance,
+                securityStatus = SecurityStatus.VERIFIED_SECURE
+            )
 
-            firestoreRepo.saveAttendanceLog(updatedLog)
+            firestoreRepo.saveAttendanceLog(log)
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
@@ -192,6 +190,7 @@ class EmployeeViewModel(application: Application) : AndroidViewModel(application
                         error = "Failed to save: ${e.localizedMessage}"
                     )
                 }
+        }
         }
     }
 
