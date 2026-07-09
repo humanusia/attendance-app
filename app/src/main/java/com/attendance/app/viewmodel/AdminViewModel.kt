@@ -58,6 +58,8 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
     // ─── GEOFENCE ─────────────────────────────────────────
 
+    private var formInitialized = false
+
     private fun loadCurrentGeofence() {
         viewModelScope.launch {
             firestoreRepo.observeGeofence()
@@ -67,13 +69,19 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
                 .collectLatest { geofence ->
-                    _uiState.value = _uiState.value.copy(
-                        currentGeofence = geofence,
-                        latitudeInput = geofence.latitude.toString(),
-                        longitudeInput = geofence.longitude.toString(),
-                        radiusInput = geofence.radiusInMeters.toInt().toString(),
-                        locationNameInput = geofence.locationName
-                    )
+                    // Populate form HANYA di first load, lalu biarkan user edit bebas
+                    if (!formInitialized && geofence.latitude != 0.0) {
+                        formInitialized = true
+                        _uiState.value = _uiState.value.copy(
+                            currentGeofence = geofence,
+                            latitudeInput = geofence.latitude.toString(),
+                            longitudeInput = geofence.longitude.toString(),
+                            radiusInput = geofence.radiusInMeters.toInt().toString(),
+                            locationNameInput = geofence.locationName
+                        )
+                    } else {
+                        _uiState.value = _uiState.value.copy(currentGeofence = geofence)
+                    }
                 }
         }
     }

@@ -101,15 +101,14 @@ class FirestoreRepository(
             .document(uid)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    close(error)
+                    // Log error, jangan close — network transient bisa recover
+                    android.util.Log.e("FirestoreRepo", "observeUser error", error)
                     return@addSnapshotListener
                 }
                 val data = snapshot?.data
                 if (data != null) {
                     trySend(User.fromFirestoreMap(data))
-                } else {
-                    // Document deleted — emit empty user or close with error
-                    close(Exception("User document no longer exists"))
+                }
                 }
             }
 
@@ -139,14 +138,14 @@ class FirestoreRepository(
             .document(GEOFENCE_DOC)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    close(error)
+                    android.util.Log.e("FirestoreRepo", "observeGeofence error", error)
                     return@addSnapshotListener
                 }
                 val data = snapshot?.data
                 if (data != null) {
                     trySend(OfficeGeofence.fromFirestoreMap(data))
                 } else {
-                    trySend(OfficeGeofence()) // Default jika belum ada
+                    trySend(OfficeGeofence())
                 }
             }
 
@@ -185,7 +184,7 @@ class FirestoreRepository(
 
         val listener = query.addSnapshotListener { snapshot, error ->
             if (error != null) {
-                close(error)
+                android.util.Log.e("FirestoreRepo", "observeTodayAttendance error", error)
                 return@addSnapshotListener
             }
             val logs = snapshot?.documents?.mapNotNull { doc ->
@@ -207,7 +206,7 @@ class FirestoreRepository(
 
         val listener = query.addSnapshotListener { snapshot, error ->
             if (error != null) {
-                close(error)
+                android.util.Log.e("FirestoreRepo", "observeAllAttendance error", error)
                 return@addSnapshotListener
             }
             val logs = snapshot?.documents?.mapNotNull { doc ->

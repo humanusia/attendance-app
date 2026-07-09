@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -55,7 +56,7 @@ fun LoginScreen(
         ) {
             // ─── Header ───────────────────────────────────
             Icon(
-                imageVector = Icons.Default.Visibility, // Placeholder icon — ganti dengan logo custom
+                imageVector = Icons.Default.Fingerprint,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
                 tint = MaterialTheme.colorScheme.primary

@@ -15,8 +15,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 // ─── UI State ─────────────────────────────────────────────
@@ -72,9 +74,10 @@ class EmployeeViewModel(application: Application) : AndroidViewModel(application
                 _uiState.value = _uiState.value.copy(
                     error = "Monitoring error: ${e.localizedMessage}"
                 )
-            }.collectLatest { state ->
+            }.conflate() // Gunakan conflate bukan collectLatest — jangan drop intermediate states
+              .collect { state ->
                 _uiState.value = state
-            }
+              }
         }
     }
 
@@ -196,10 +199,14 @@ class EmployeeViewModel(application: Application) : AndroidViewModel(application
 
     // ─── TODAY LOGS ───────────────────────────────────────
 
+    private var logsJob: Job? = null
+
     fun loadTodayLogs() {
         val userId = firestoreRepo.getCurrentUserId() ?: return
 
-        viewModelScope.launch {
+        // Cancel previous listener sebelum bikin baru (cegah leak on rotation)
+        logsJob?.cancel()
+        logsJob = viewModelScope.launch {
             firestoreRepo.observeTodayAttendance(userId)
                 .catch { e ->
                     _uiState.value = _uiState.value.copy(
