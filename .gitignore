@@ -7,3 +7,23 @@ local.properties
 *.apk
 *.aab
 *.hprof
+
+# ── SECURITY: Credential files ──────────────────
+# google-services.json contains client-side Firebase config.
+# While the API key is restricted via Google Cloud Console,
+# keeping it public means anyone can see your Firebase project details.
+# Uncomment below to stop tracking (requires CI/CD secret setup):
+# app/google-services.json
+
+# Never commit these:
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+google-services.json
+**/google-services.json
+secrets/
+.env
+*.env
+!*.env.example
